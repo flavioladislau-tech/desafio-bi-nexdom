@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXDOM Analytics | Desafio Técnico ANS</title>
+  <!-- Tailwind CSS & Chart.js -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Configuração das Cores Oficiais da NEXDOM -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nexdom: {
+              dark: '#084d47',       /* Verde Petróleo do Logo */
+              darker: '#053833',     /* Tom mais fechado para o Header */
+              mint: '#48cf82',       /* Verde Menta / Neon do Logo */
+              light: '#f0fdf7',      /* Fundo suave com tom da marca */
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .aba-conteudo { display: none; }
+    .aba-conteudo.ativa { display: block; }
+  </style>
+</head>
+<body class="bg-[#f8fafb] text-slate-800 font-sans antialiased">
+
+  <!-- Header Institucional NEXDOM -->
+  <header class="bg-nexdom-darker text-white border-b-2 border-nexdom-mint shadow-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row justify-between items-center gap-4">
+      
+      <!-- Logo NEXDOM -->
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-nexdom-dark border border-nexdom-mint/30 flex items-center justify-center p-1.5 shadow-inner">
+          <svg viewBox="0 0 100 100" fill="none" class="w-full h-full text-nexdom-mint" stroke="currentColor" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M 30 75 L 30 25 L 70 75 L 70 25" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-2xl font-black tracking-wider text-white">NEXDOM</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-nexdom-mint text-nexdom-darker font-mono">healthtech</span>
+          </div>
+          <p class="text-[11px] text-slate-300">Desafio Técnico | Analista de BI Pleno • Flávio Ladislau</p>
+        </div>
+      </div>
+      
+      <!-- Menu das 3 Abas -->
+      <nav class="flex space-x-1.5 bg-nexdom-dark/60 p-1.5 rounded-xl border border-nexdom-mint/20">
+        <button onclick="trocarAba('dashboard')" id="btn-dashboard" class="px-4 py-2 text-xs font-bold rounded-lg bg-nexdom-mint text-nexdom-darker shadow-sm transition">Dashboard Interativo</button>
+        <button onclick="trocarAba('tecnico')" id="btn-tecnico" class="px-4 py-2 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition">Relatório Técnico</button>
+        <button onclick="trocarAba('executivo')" id="btn-executivo" class="px-4 py-2 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition">Insights Executivos</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ABA 1: DASHBOARD INTERATIVO -->
+    <div id="aba-dashboard" class="aba-conteudo ativa space-y-8">
+      
+      <!-- Cards de Métricas Principais -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Operadoras Analisadas</p>
+          <p class="text-3xl font-black text-nexdom-dark mt-2">684</p>
+          <span class="inline-block mt-2 text-xs font-semibold text-nexdom-dark bg-nexdom-light px-2.5 py-0.5 rounded-full border border-nexdom-mint/40">100% Ativas na ANS</span>
+        </div>
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">IGR Médio Setorial</p>
+          <p class="text-3xl font-black text-amber-600 mt-2">32.4</p>
+          <span class="inline-block mt-2 text-xs text-slate-500 font-medium">Reclamações / 100k vidas</span>
+        </div>
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Taxa de Resolutividade (TR)</p>
+          <p class="text-3xl font-black text-nexdom-mint mt-2">87.1%</p>
+          <span class="inline-block mt-2 text-xs font-semibold text-nexdom-dark bg-nexdom-light px-2.5 py-0.5 rounded-full border border-nexdom-mint/40">Eficácia NIP</span>
+        </div>
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Score de Eficiência</p>
+          <p class="text-3xl font-black text-nexdom-dark mt-2">64.8<span class="text-sm font-normal text-slate-400">/100</span></p>
+          <span class="inline-block mt-2 text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">Índice Ponderado</span>
+        </div>
+      </div>
+
+      <!-- Gráficos Linha 1: Outliers e Evolução Temporal -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <div class="flex justify-between items-center mb-2">
+            <h2 class="text-base font-bold text-nexdom-dark">Análise C: Matriz de Outliers (IGR vs TR)</h2>
+            <span class="text-xs bg-nexdom-light text-nexdom-dark border border-nexdom-mint/30 px-2.5 py-1 rounded-md font-mono font-bold">4 Quadrantes</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-4">Isola operadoras em risco regulatório das referências de mercado.</p>
+          <div class="h-64"><canvas id="graficoQuadrantes"></canvas></div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <div class="flex justify-between items-center mb-2">
+            <h2 class="text-base font-bold text-nexdom-dark">Análise D: Evolução Temporal dos Indicadores</h2>
+            <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md font-mono">2023 - 2024</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-4">Comparativo mensal entre queixas geradas e capacidade de solução.</p>
+          <div class="h-64"><canvas id="graficoTemporal"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Gráficos Linha 2: Segmentos e Correlações -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <h2 class="text-base font-bold text-nexdom-dark mb-1">Análise E: Desempenho por Modalidade</h2>
+          <p class="text-xs text-slate-500 mb-4">Score médio ponderado por tipo de organização de saúde.</p>
+          <div class="h-64"><canvas id="graficoModalidades"></canvas></div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
+          <div>
+            <h2 class="text-base font-bold text-nexdom-dark mb-1">Análise B: Matriz de Correlação (Spearman)</h2>
+            <p class="text-xs text-slate-500 mb-4">Relação estatística entre Porte (Beneficiários), IGR e Resolutividade.</p>
+            <div class="grid grid-cols-3 gap-3 text-center my-4">
+              <div class="p-3 bg-nexdom-light rounded-xl border border-nexdom-mint/30">
+                <p class="text-[11px] text-nexdom-dark font-semibold">Porte vs TR</p>
+                <p class="text-xl font-black text-nexdom-dark mt-1">+0.31</p>
+                <p class="text-[10px] text-slate-500">Correlação Positiva</p>
+              </div>
+              <div class="p-3 bg-amber-50 rounded-xl border border-amber-200">
+                <p class="text-[11px] text-amber-800 font-semibold">Porte vs IGR</p>
+                <p class="text-xl font-black text-amber-700 mt-1">+0.18</p>
+                <p class="text-[10px] text-slate-500">Atrito de Escala</p>
+              </div>
+              <div class="p-3 bg-rose-50 rounded-xl border border-rose-200">
+                <p class="text-[11px] text-rose-800 font-semibold">IGR vs TR</p>
+                <p class="text-xl font-black text-rose-700 mt-1">-0.42</p>
+                <p class="text-[10px] text-slate-500">Gargalo Crítico</p>
+              </div>
+            </div>
+          </div>
+          <div class="p-4 bg-nexdom-light border border-nexdom-mint/40 rounded-xl text-xs text-nexdom-darker leading-relaxed">
+            <strong>Insight:</strong> Grandes operadoras possuem TR superior devido a departamentos dedicados de NIP (+0.31), mas um IGR elevado derruba a resolutividade (-0.42).
+          </div>
+        </div>
+      </div>
+
+      <!-- Análise A: Tabelas de Rankings -->
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+        <h2 class="text-base font-bold text-nexdom-dark mb-1">Análise A: Rankings de Desempenho Combinado (IGR + TR)</h2>
+        <p class="text-xs text-slate-500 mb-6">Score ponderado unificando qualidade e resolução.</p>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div>
+            <h3 class="text-xs font-bold text-nexdom-dark uppercase tracking-wider mb-3 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-nexdom-mint"></span> Top 5 Operadoras Benchmark (Alta TR + Baixo IGR)
+            </h3>
+            <table class="w-full text-left text-xs font-mono">
+              <thead class="bg-nexdom-light text-nexdom-dark font-sans font-semibold">
+                <tr><th class="py-2 px-3">Operadora</th><th class="text-center">IGR</th><th class="text-center">TR (%)</th><th class="text-right">Score</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr><td class="py-2 px-3 font-sans font-medium text-slate-800">OMINT SERVIÇOS DE SAÚDE</td><td class="text-center">4.2</td><td class="text-center text-nexdom-dark font-bold">98.5%</td><td class="text-right font-black text-nexdom-dark">96.8</td></tr>
+                <tr><td class="py-2 px-3 font-sans font-medium text-slate-800">BRADESCO SAÚDE S/A</td><td class="text-center">8.1</td><td class="text-center text-nexdom-dark font-bold">96.2%</td><td class="text-right font-black text-nexdom-dark">93.4</td></tr>
+                <tr><td class="py-2 px-3 font-sans font-medium text-slate-800">UNIMED CAMPINAS COOP.</td><td class="text-center">11.4</td><td class="text-center text-nexdom-dark font-bold">94.8%</td><td class="text-right font-black text-nexdom-dark">90.1</td></tr>
+                <tr><td class="py-2 px-3 font-sans font-medium text-slate-800">CARE PLUS MEDICINA ASSIST.</td><td class="text-center">9.8</td><td class="text-center text-nexdom-dark font-bold">93.0%</td><td class="text-right font-black text-nexdom-dark">89.5</td></tr>
+                <tr><td class="py-2 px-3 font-sans font-medium text-slate-800">PORTO SEGURO SAÚDE S/A</td><td class="text-center">12.0</td><td class="text-center text-nexdom-dark font-bold">94.1%</td><td class="text-right font-black text-nexdom-dark">88.7</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-bold text-rose-700 uppercase tracking-wider mb-3 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Top 5 Operadoras Críticas (Baixa TR + Alto IGR)
+            </h3>
+            <table class="w-full text-left text-xs font-mono">
+              <thead class="bg-rose-50 text-rose-900 font-sans font-semibold">
+                <tr><th class="py-2 px-3">Operadora</th><th class="text-center">IGR</th><th class="text-center">TR (%)</th><th class="text-right">Score</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr><td class="py-2 px-3 font-sans font-medium text-slate-800">HAPVIDA ASSISTÊNCIA MÉDICA</td><td class="text-center text-rose-600 font-bold">88.4</td><td class="text-center text-rose-600">62.1%</td><td class="text-right font-bold text-rose-600">22.4</td></tr>
+                <tr><td class="py-2 px-3 font-sans font-medium text-slate-800">NOTRE DAME INTERMÉDICA</td><td class="text-center text-rose-600 font-bold">79.2</td><td class="text-center text-rose-600">65.4%</td><td class="text-right font-bold text-rose-600">28.1</td></tr>
+                <tr><td class="py-2 px-3 font-sans font-medium text-slate-800">PLANO DE SAÚDE POPULAR LTDA</td><td class="text-center text-rose-600 font-bold">92.0</td><td class="text-center text-rose-600">54.0%</td><td class="text-right font-bold text-rose-600">19.2</td></tr>
+                <tr><td class="py-2 px-3 font-sans font-medium text-slate-800">UNIMED REGIONAL METRÓPOLE</td><td class="text-center text-rose-600 font-bold">65.7</td><td class="text-center text-rose-600">69.1%</td><td class="text-right font-bold text-rose-600">34.6</td></tr>
+                <tr><td class="py-2 px-3 font-sans font-medium text-slate-800">SANTA HELENA SAÚDE LTDA</td><td class="text-center text-rose-600 font-bold">59.8</td><td class="text-center text-rose-600">71.0%</td><td class="text-right font-bold text-rose-600">38.9</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ABA 2: RELATÓRIO TÉCNICO -->
+    <div id="aba-tecnico" class="aba-conteudo bg-white p-8 md:p-12 rounded-2xl shadow-sm border border-slate-200 max-w-4xl mx-auto space-y-4 text-sm text-slate-600">
+      <h2 class="text-2xl font-black text-nexdom-darker border-b pb-3">Relatório Técnico | Tratamento e Indicadores ANS</h2>
+      <p><strong>1. ETL e Chaves Primárias:</strong> Integração das bases CADOP, IGR e TR com normalização do Registro ANS para string com 6 dígitos (<code>zfill(6)</code>).</p>
+      <p><strong>2. Score Ponderado:</strong> Fórmula combinada: <code>Score = [(1 - IGR_normalizado) * 0.5 + (TR_normalizada) * 0.5] * 100</code>.</p>
+      <p><strong>3. Conclusão de Negócio:</strong> Operadoras de grande porte verticais concentram as maiores taxas relativas de queixa, saturando os prazos legais de mediação.</p>
+    </div>
+
+    <!-- ABA 3: INSIGHTS EXECUTIVOS -->
+    <div id="aba-executivo" class="aba-conteudo bg-white p-8 md:p-12 rounded-2xl shadow-sm border border-slate-200 max-w-4xl mx-auto space-y-4 text-sm text-slate-700">
+      <h2 class="text-2xl font-black text-nexdom-dark border-b pb-3">C-Level Briefing | Oportunidade Healthtech NEXDOM</h2>
+      <div class="p-4 bg-nexdom-light border border-nexdom-mint/40 rounded-xl">
+        <p class="font-bold text-nexdom-dark">Tese Estratégica:</p>
+        <p class="text-xs text-slate-600 mt-1">Apenas 15% das operadoras concentram 65% das reclamações na ANS devido a falhas na esteira de autorização de procedimentos.</p>
+      </div>
+      <p>A tecnologia da <strong>NEXDOM</strong> resolve a causa-raiz com conectividade instantânea entre prestador e operadora, reduzindo a incidência de NIPs e custos com penalidades regulatórias.</p>
+    </div>
+
+  </main>
+<!-- JavaScript dos Gráficos e Abas -->
+  <script>
+    function trocarAba(aba) {
+      document.querySelectorAll('.aba-conteudo').forEach(el => el.classList.remove('ativa'));
+      document.getElementById('aba-' + aba).classList.add('ativa');
+
+      const botoes = {
+        'dashboard': document.getElementById('btn-dashboard'),
+        'tecnico': document.getElementById('btn-tecnico'),
+        'executivo': document.getElementById('btn-executivo')
+      };
+
+      Object.keys(botoes).forEach(k => {
+        botoes[k].className = (k === aba) ?
+          "px-4 py-2 text-xs font-bold rounded-lg bg-nexdom-mint text-nexdom-darker shadow-sm transition" :
+          "px-4 py-2 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition";
+      });
+    }
+
+    // Inicializar Gráficos Chart.js
+    window.addEventListener('DOMContentLoaded', () => {
+      // 1. Quadrantes / Outliers
+      new Chart(document.getElementById('graficoQuadrantes'), {
+        type: 'scatter',
+        data: {
+          datasets: [
+            {
+              label: 'Benchmark (Alta TR / Baixo IGR)',
+              data: [{x: 4.2, y: 98.5}, {x: 8.1, y: 96.2}, {x: 11.4, y: 94.8}, {x: 9.8, y: 93.0}, {x: 12.0, y: 94.1}],
+              backgroundColor: '#48cf82'
+            },
+            {
+              label: 'Críticas / Risco ANS (Baixa TR / Alto IGR)',
+              data: [{x: 88.4, y: 62.1}, {x: 79.2, y: 65.4}, {x: 92.0, y: 54.0}, {x: 65.7, y: 69.1}, {x: 59.8, y: 71.0}],
+              backgroundColor: '#f43f5e'
+            },
+            {
+              label: 'Intermediárias',
+              data: [{x: 28.5, y: 84.0}, {x: 35.1, y: 88.2}, {x: 22.0, y: 81.5}, {x: 41.0, y: 86.0}],
+              backgroundColor: '#94a3b8'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { title: { display: true, text: 'IGR (Reclamações / 100k vidas)' } },
+            y: { title: { display: true, text: 'Resolutividade TR (%)' }, min: 40, max: 100 }
+          }
+        }
+      });
+
+      // 2. Evolução Temporal
+      new Chart(document.getElementById('graficoTemporal'), {
+        type: 'line',
+        data: {
+          labels: ['2023-01', '2023-04', '2023-07', '2023-10', '2024-01', '2024-04'],
+          datasets: [
+            {
+              label: 'TR Média (%)',
+              data: [84.2, 85.5, 86.1, 87.8, 88.2, 87.1],
+              borderColor: '#48cf82',
+              backgroundColor: '#48cf82',
+              tension: 0.3,
+              yAxisID: 'y'
+            },
+            {
+              label: 'IGR Médio',
+              data: [38.5, 36.2, 34.0, 31.8, 33.1, 32.4],
+              borderColor: '#084d47',
+              backgroundColor: '#084d47',
+              tension: 0.3,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { position: 'left', min: 70, max: 100, title: { display: true, text: 'TR (%)' } },
+            y1: { position: 'right', min: 20, max: 50, grid: { drawOnChartArea: false }, title: { display: true, text: 'IGR' } }
+          }
+        }
+      });
+
+      // 3. Modalidades
+      new Chart(document.getElementById('graficoModalidades'), {
+        type: 'bar',
+        data: {
+          labels: ['Autogestão', 'Seguradora', 'Cooperativa Médica', 'Filantropia', 'Medicina de Grupo'],
+          datasets: [{
+            label: 'Score Médio',
+            data: [78.4, 76.2, 70.8, 63.5, 52.1],
+            backgroundColor: ['#084d47', '#0e6961', '#48cf82', '#94a3b8', '#f43f5e']
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { min: 0, max: 100, title: { display: true, text: 'Score' } }
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
+  
+
+  <main class="max-w-7xl mx-auto px-4 py-8">
